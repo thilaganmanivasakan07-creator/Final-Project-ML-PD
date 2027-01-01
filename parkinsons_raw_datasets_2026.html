@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Non-Conventional Raw Parkinson's Disease Datasets (2026)</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --accent: #0f4c5c;
+      --accent-soft: #e6f2f4;
+      --link: #0369a1;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --surface: #f8fafc;
+      --open-bg: #ecfdf5;
+      --open-fg: #065f46;
+      --open-bd: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-fg: #92400e;
+      --warn-bd: #fde68a;
+      --ctrl-bg: #fef2f2;
+      --ctrl-fg: #991b1b;
+      --ctrl-bd: #fecaca;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #e2e8f0;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* On-screen toolbar hidden when printing */
+    .toolbar {
+      max-width: 210mm;
+      margin: 16px auto 0;
+      padding: 10px 16px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    }
+
+    .toolbar strong {
+      color: #e0f2fe;
+    }
+
+    .print-btn {
+      background: #0ea5e9;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .print-btn:hover {
+      background: #0284c7;
+    }
+
+    /* Document container */
+    .page {
+      max-width: 210mm;
+      margin: 14px auto 28px;
+      padding: 18mm 16mm;
+      background: #ffffff;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.1);
+      border-radius: 4px;
+    }
+
+    /* Header banner */
+    .doc-header {
+      border-top: 5px solid var(--accent);
+      padding-top: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 4px;
+    }
+
+    h1 {
+      font-size: 22px;
+      line-height: 1.2;
+      margin: 0 0 10px;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .meta-strip .label {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--subtle);
+      margin-bottom: 1px;
+    }
+
+    .meta-strip strong {
+      color: var(--ink);
+    }
+
+    h2 {
+      font-size: 13.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent-soft);
+      padding-bottom: 4px;
+      margin: 18px 0 10px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    a {
+      color: var(--link);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+      word-break: break-word;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.9em;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+
+    /* Overview Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.2px;
+      margin-bottom: 8px;
+    }
+
+    thead th {
+      text-align: left;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 6.5px 8px;
+      font-size: 10.5px;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--accent);
+    }
+
+    tbody td {
+      padding: 6px 8px;
+      border: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* Dataset Cards */
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .card-head {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .card-sub {
+      margin: 2px 0 0 28px;
+      font-size: 10.8px;
+      color: var(--subtle);
+    }
+
+    .badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-open {
+      background: var(--open-bg);
+      color: var(--open-fg);
+      border-color: var(--open-bd);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      border-color: var(--warn-bd);
+    }
+
+    .badge-ctrl {
+      background: var(--ctrl-bg);
+      color: var(--ctrl-fg);
+      border-color: var(--ctrl-bd);
+    }
+
+    .card-body {
+      padding: 9px 12px 10px;
+      font-size: 11.4px;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 4.5px 10px;
+      margin: 0;
+    }
+
+    .kv-grid dt {
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 10.8px;
+    }
+
+    .kv-grid dd {
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .sub-list {
+      margin: 3px 0 0;
+      padding-left: 16px;
+    }
+
+    .sub-list li {
+      margin-bottom: 2px;
+    }
+
+    .caveat-box {
+      margin-top: 7px;
+      padding: 6px 9px;
+      background: var(--warn-bg);
+      border-left: 3px solid #d97706;
+      border-radius: 0 4px 4px 0;
+      font-size: 10.9px;
+      color: #78350f;
+    }
+
+    /* Reference Callout */
+    .callout {
+      border: 1px solid #bae6fd;
+      border-left: 4px solid var(--link);
+      background: #f0f9ff;
+      border-radius: 4px;
+      padding: 9px 12px;
+      font-size: 11.3px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      color: #0c4a6e;
+      margin: 0 0 3px;
+      font-size: 12px;
+    }
+
+    /* Audit Log Table */
+    .audit-table {
+      font-size: 10.5px;
+    }
+
+    .audit-table thead th {
+      background: #334155;
+      border-color: #334155;
+      font-size: 10px;
+    }
+
+    .cat-tag {
+      display: inline-block;
+      font-size: 9.2px;
+      font-weight: 700;
+      padding: 1.5px 5px;
+      border-radius: 3px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .cat-dup { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+    .cat-mix { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+    .cat-eeg { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+
+    /* Footer */
+    .doc-footer {
+      margin-top: 16px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 9.8px;
+      color: var(--subtle);
+    }
+
+    .page-break-before {
+      break-before: page;
+      page-break-before: always;
+    }
+
+    /* Print Rules */
+    @page {
+      size: A4;
+      margin: 12mm 13mm;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff;
+        font-size: 12px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .page {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        border-radius: 0;
+      }
+
+      .card, .callout, .meta-strip, tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      a {
+        color: #0369a1;
+        text-decoration: underline;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar no-print">
+    <div>
+      <strong>Chrome PDF Export:</strong> Click the button, set Destination to <em>Save as PDF</em>, enable <em>Background graphics</em>, and turn off <em>Headers and footers</em>.
+    </div>
+    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <main class="page">
+
+    <!-- HEADER -->
+    <header class="doc-header">
+      <p class="eyebrow">Dataset Audit &amp; Shortlist · 2026</p>
+      <h1>Non-Conventional Raw Parkinson's Disease Datasets</h1>
+      <div class="meta-strip">
+        <div>
+          <span class="label">Compiled</span>
+          <strong>December 27, 2026</strong>
+        </div>
+        <div>
+          <span class="label">Selection Criteria</span>
+          Five most recently updated, non-duplicate, <strong>strictly raw</strong> datasets (Kaggle, Mendeley Data, Zenodo)
+        </div>
+        <div>
+          <span class="label">Excluded Modalities</span>
+          MRI, EEG, spiral/handwriting drawings, and eye-tracking
+        </div>
+      </div>
+    </header>
+
+    <!-- OVERVIEW TABLE -->
+    <section>
+      <h2>Quick Overview</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 4%;">#</th>
+            <th style="width: 28%;">Dataset</th>
+            <th style="width: 17%;">Updated</th>
+            <th style="width: 31%;">Primary Modality</th>
+            <th style="width: 20%;">Access &amp; Size</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong></td>
+            <td><a href="https://data.mendeley.com/datasets/brpx8jwsh7/2" target="_blank" rel="noopener noreferrer"><strong>ParkinSenseDB</strong></a><br /><span style="color:#64748b;font-size:10px;">Mendeley Data (V2)</span></td>
+            <td>Sep 11, 2026</td>
+            <td>sEMG, tri-axial IMUs, optoelectronic mocap</td>
+            <td>Open · CC BY 4.0<br /><span style="color:#64748b;font-size:10px;">53 subjects</span></td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td><a href="https://zenodo.org/records/21847745" target="_blank" rel="noopener noreferrer"><strong>VAMP-PD</strong></a><br /><span style="color:#64748b;font-size:10px;">Zenodo (V1.0)</span></td>
+            <td>Aug 14, 2026</td>
+            <td>Task-structured clinical video (MDS-UPDRS III)</td>
+            <td>Controlled access<br /><span style="color:#64748b;font-size:10px;">4.3 GB</span></td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td><a href="https://www.kaggle.com/datasets/anshsavla/pd-speech-features-extraction" target="_blank" rel="noopener noreferrer"><strong>Kaggle Speech Bundle</strong></a><br /><span style="color:#64748b;font-size:10px;">Kaggle (3 corpora)</span></td>
+            <td>~Aug 2026<br /><span style="color:#64748b;font-size:10px;">(4 mo ago)</span></td>
+            <td>Raw voice/speech audio (<code>.wav</code>)</td>
+            <td>Verify DUA/license<br /><span style="color:#64748b;font-size:10px;">3.62 GB · 6,664 files</span></td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td><a href="https://www.kaggle.com/datasets/anamarshadai/weargait-pd-gait-dataset-for-parkinsons" target="_blank" rel="noopener noreferrer"><strong>WearGait-PD</strong></a><br /><span style="color:#64748b;font-size:10px;">Kaggle / Sci. Data</span></td>
+            <td>~Jul 2026<br /><span style="color:#64748b;font-size:10px;">(5 mo ago)</span></td>
+            <td>13 IMUs, sensorized insoles, Zeno walkway</td>
+            <td>Open · CC BY 4.0<br /><span style="color:#64748b;font-size:10px;">3.48 GB · 147 CSVs</span></td>
+          </tr>
+          <tr>
+            <td><strong>5</strong></td>
+            <td><a href="https://zenodo.org/records/20644246" target="_blank" rel="noopener noreferrer"><strong>BIOCLITE</strong></a><br /><span style="color:#64748b;font-size:10px;">Zenodo (V2)</span></td>
+            <td>Jul 30, 2026</td>
+            <td>Smartwatch 3-axis accel &amp; gyro (50 Hz)</td>
+            <td>Open · CC BY 4.0<br /><span style="color:#64748b;font-size:10px;">83.6 MB · 40 subjects</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- DETAILED PROFILES -->
+    <section>
+      <h2>Detailed Dataset Profiles</h2>
+
+      <!-- 1. ParkinSenseDB -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title-wrap">
+              <span class="num">1</span>
+              <h3 class="card-title">ParkinSenseDB: Wearable and Optoelectronic Sensor Data for Gait Disorders</h3>
+            </div>
+            <p class="card-sub">Mendeley Data · Version 2, September 11, 2026 (V1: Dec 24, 2025) · DOI: <code>10.17632/brpx8jwsh7.2</code></p>
+          </div>
+          <span class="badge badge-open">Open · CC BY 4.0</span>
+        </div>
+        <div class="card-body">
+          <dl class="kv-grid">
+            <dt>Direct Link</dt>
+            <dd><a href="https://data.mendeley.com/datasets/brpx8jwsh7/2" target="_blank" rel="noopener noreferrer">https://data.mendeley.com/datasets/brpx8jwsh7/2</a></dd>
+            <dt>Modality</dt>
+            <dd>Surface electromyography (<strong>sEMG</strong>), tri-axial <strong>accelerometers</strong>, <strong>gyroscopes</strong>, <strong>magnetometers</strong>, and <strong>optoelectronic motion capture</strong>.</dd>
+            <dt>Cohort &amp; Protocol</dt>
+            <dd><strong>53 participants</strong> (29 PD, 24 healthy controls) performing structured gait and mobility tests at Bioengineering &amp; Biomedicine Company Srl (Italy).</dd>
+            <dt>Access &amp; License</dt>
+            <dd>Open access · <strong>CC BY 4.0</strong>.</dd>
+          </dl>
+        </div>
+      </article>
+
+      <!-- 2. VAMP-PD -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title-wrap">
+              <span class="num">2</span>
+              <h3 class="card-title">VAMP-PD: Video Assessment of Motor Performance in Parkinson's Disease</h3>
+            </div>
+            <p class="card-sub">Zenodo · V1.0, August 8, 2026 (modified August 14, 2026) · DOI: <code>10.5281/zenodo.21847745</code></p>
+          </div>
+          <span class="badge badge-ctrl">Restricted Access</span>
+        </div>
+        <div class="card-body">
+          <dl class="kv-grid">
+            <dt>Direct Links</dt>
+            <dd>
+              Record: <a href="https://zenodo.org/records/21847745" target="_blank" rel="noopener noreferrer">https://zenodo.org/records/21847745</a><br />
+              Code: <a href="https://github.com/Nexes2024/VAMP-PD" target="_blank" rel="noopener noreferrer">https://github.com/Nexes2024/VAMP-PD</a> (GitHub Benchmark)
+            </dd>
+            <dt>Modality</dt>
+            <dd>Task-structured, single-camera <strong>clinical video (4.3 GB)</strong> — finger tapping, hand movements, pronation–supination, toe tapping, leg agility, and gait, paired with randomized subject IDs and task-level <strong>MDS-UPDRS Part III</strong> labels.</dd>
+          </dl>
+          <div class="caveat-box">
+            <strong>Raw Status &amp; Access Caveat:</strong> Contains raw video files rather than pre-extracted skeleton keypoints (faces are blurred and audio is stripped solely for de-identification). Files are <strong>restricted / controlled access</strong> for non-commercial research and require access approval under VAMP-PD terms.
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Kaggle Speech Bundle -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title-wrap">
+              <span class="num">3</span>
+              <h3 class="card-title">Parkinson Speech Datasets for Feature Extraction <em>(Kaggle)</em></h3>
+            </div>
+            <p class="card-sub">Kaggle · Updated 4 months ago (~August 2026) · Bundled Multi-Corpus Upload</p>
+          </div>
+          <span class="badge badge-warn">Check Upstream DUA</span>
+        </div>
+        <div class="card-body">
+          <dl class="kv-grid">
+            <dt>Direct Links</dt>
+            <dd>
+              Dataset: <a href="https://www.kaggle.com/datasets/anshsavla/pd-speech-features-extraction" target="_blank" rel="noopener noreferrer">https://www.kaggle.com/datasets/anshsavla/pd-speech-features-extraction</a><br />
+              Reference: <a href="https://arxiv.org/pdf/2403.02371" target="_blank" rel="noopener noreferrer">NeuroVoz Reference Paper (arXiv: 2403.02371)</a>
+            </dd>
+            <dt>Modality &amp; Size</dt>
+            <dd><strong>Raw voice/speech audio</strong> (<code>.wav</code>, plus <code>.txt</code>, <code>.json</code>, <code>.csv</code>) — <strong>3.62 GB across 6,664 files</strong>.</dd>
+            <dt>Contents Verified</dt>
+            <dd>
+              <ul class="sub-list">
+                <li><code>neurovoz/data/audios/</code> — e.g., <code>HC_A1_0034.wav</code> (2,976 WAVs in NeuroVoz alone, encoded by <code>Condition_AudioMaterial#Repetition_IDPatient.wav</code>)</li>
+                <li><code>italian_parkinsons/</code> — Italian Parkinson's Voice and Speech</li>
+                <li><code>kcl_parkinsons/</code> — MDVR-KCL</li>
+              </ul>
+            </dd>
+          </dl>
+          <div class="caveat-box">
+            <strong>Licensing &amp; Folder Caveat:</strong> Although the Kaggle page provides no description and tags itself <strong>CC0: Public Domain</strong>, it re-uploads older corpora (notably NeuroVoz, originally gated by a Data Usage Agreement on Zenodo — verify original licensing before publishing). Ignore the <code>neurovoz/data/audio_features/</code> subfolder if you strictly want raw waveforms.
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. WearGait-PD -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title-wrap">
+              <span class="num">4</span>
+              <h3 class="card-title">WearGait-PD: Gait Dataset for Parkinson's <em>(Kaggle)</em></h3>
+            </div>
+            <p class="card-sub">Kaggle · 5 months ago (~July 2026) · <em>Scientific Data</em> descriptor: Feb 12, 2026 · DOI: <code>10.1038/s41597-026-06806-2</code></p>
+          </div>
+          <span class="badge badge-open">Open · CC BY 4.0</span>
+        </div>
+        <div class="card-body">
+          <dl class="kv-grid">
+            <dt>Direct Links</dt>
+            <dd>
+              Dataset: <a href="https://www.kaggle.com/datasets/anamarshadai/weargait-pd-gait-dataset-for-parkinsons" target="_blank" rel="noopener noreferrer">https://www.kaggle.com/datasets/anamarshadai/weargait-pd-gait-dataset-for-parkinsons</a><br />
+              Paper: <a href="https://pubmed.ncbi.nlm.nih.gov/41680227/" target="_blank" rel="noopener noreferrer"><em>Scientific Data</em> Descriptor (PubMed: 41680227)</a>
+            </dd>
+            <dt>Modality</dt>
+            <dd><strong>13 body-worn IMUs</strong> (3-DOF accel, gyro, mag, orientation) + <strong>Moticon OpenGo sensorized insoles</strong> (16 plantar pressure sensors + IMU) + <strong>ProtoKinetics Zeno walkway</strong> (18,000+ pressure sensors).</dd>
+            <dt>Files &amp; Cohort</dt>
+            <dd><strong>3.48 GB across 147 <code>.csv</code> files</strong> — per-subject task recordings (e.g., <code>HC100_Balance.csv</code> [297 columns], <code>HC100_TUG.csv</code>, <code>HC101_SelfPace.csv</code>) plus clinical/demographic CSVs; full study cohort originally 100 PD and 85 controls across three sites.</dd>
+          </dl>
+          <div class="caveat-box">
+            <strong>Folder Naming Note:</strong> Licensed <strong>CC BY 4.0</strong>. Despite the root folder name <code>WearGait_PD_Processed_Data</code>, the CSVs hold <strong>100 Hz sample-by-sample time series</strong> (<code>0.01 s</code> timestamps, down-exported from higher internal device rates and time-synchronized) rather than aggregated summary features.
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. BIOCLITE -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title-wrap">
+              <span class="num">5</span>
+              <h3 class="card-title">BIOCLITE: Smartwatch Dataset for Parkinson's Disease</h3>
+            </div>
+            <p class="card-sub">Zenodo · V2, June 11, 2026 (modified July 30, 2026) · DOI: <code>10.5281/zenodo.20644246</code></p>
+          </div>
+          <span class="badge badge-open">Open · CC BY 4.0</span>
+        </div>
+        <div class="card-body">
+          <dl class="kv-grid">
+            <dt>Direct Link</dt>
+            <dd><a href="https://zenodo.org/records/20644246" target="_blank" rel="noopener noreferrer">https://zenodo.org/records/20644246</a></dd>
+            <dt>Modality</dt>
+            <dd><strong>Smartwatch tri-axial accelerometer</strong> (m/s&sup2;) and <strong>tri-axial gyroscope</strong> (rad/s) sampled at <strong>50 Hz</strong>.</dd>
+            <dt>Cohort &amp; Protocol</dt>
+            <dd><strong>40 participants</strong> (24 PD, 16 healthy controls) performing 8 motor exercises across an initial supervised session, <strong>7 consecutive days of unsupervised free-living sessions</strong>, and a final supervised session.</dd>
+            <dt>Files &amp; License</dt>
+            <dd><code>BBDD_BIOCLITE_v1.mat</code> (<strong>83.6 MB</strong>) + <code>Bioclite_README_v1.txt</code> (3.6 kB) · Open access, <strong>CC BY 4.0</strong>.</dd>
+          </dl>
+        </div>
+      </article>
+    </section>
+
+    <!-- LEGACY BENCHMARK -->
+    <section>
+      <h2>Larger Legacy Reference Benchmark</h2>
+      <div class="callout">
+        <p class="callout-title">PADS — Parkinson's Disease Smartwatch v1.0.0</p>
+        Raw <strong>100 Hz <code>.txt</code> smartwatch recordings</strong> from <strong>469 subjects</strong>; last updated March 2024.<br />
+        <strong>Links:</strong>
+        <a href="https://physionet.org/content/parkinsons-disease-smartwatch/" target="_blank" rel="noopener noreferrer">PhysioNet Official Repository</a>
+        &nbsp;·&nbsp;
+        <a href="https://www.kaggle.com/datasets/eren2222/pads-parkinsons-disease-smartwatch-v1-0-0" target="_blank" rel="noopener noreferrer">Kaggle Mirror</a>
+      </div>
+    </section>
+
+    <!-- AUDIT LOG -->
+    <section>
+      <h2>Audit Log: Excluded Recent Kaggle Datasets</h2>
+      <table class="audit-table">
+        <thead>
+          <tr>
+            <th style="width: 31%;">Dataset (Hyperlinked)</th>
+            <th style="width: 17%;">Category</th>
+            <th style="width: 14%;">Updated / Size</th>
+            <th style="width: 38%;">Reason for Exclusion</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://www.kaggle.com/datasets/anshsavla/italian-parkinsons-speech" target="_blank" rel="noopener noreferrer">Italian Parkinson's Speech Dataset</a></td>
+            <td><span class="cat-tag cat-dup">Duplicate</span></td>
+            <td>4 mo ago</td>
+            <td>Re-upload duplicating the 2019 Italian corpus already bundled in Dataset #3.</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.kaggle.com/datasets/ieeeai/italian-parkinsons-voice-and-speech" target="_blank" rel="noopener noreferrer">Italian Parkinson's Voice and Speech</a></td>
+            <td><span class="cat-tag cat-dup">Duplicate</span></td>
+            <td>5 mo ago</td>
+            <td>Re-upload duplicating the 2019 Italian corpus already bundled in Dataset #3.</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.kaggle.com/datasets/mdimamhosen/parkinsonsdisease" target="_blank" rel="noopener noreferrer">Parkinson's Disease Dataset</a></td>
+            <td><span class="cat-tag cat-mix">Mixed Raw/Proc</span></td>
+            <td>4 mo ago · 392 MB</td>
+            <td>Mixes raw <code>.wav</code> clips with pre-generated spectrogram/MFCC/CQT images and extracted CSVs.</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.kaggle.com/datasets/mdeconozzamanecon/parkinson-disease-detection-dataset" target="_blank" rel="noopener noreferrer">Parkinson Disease Detection Dataset</a></td>
+            <td><span class="cat-tag cat-eeg">EEG + Filtered</span></td>
+            <td>8 mo ago · 3.88 GB</td>
+            <td>Originates from Hantao Li's <code>Filtered Data/</code> corpus, which <strong>includes EEG</strong> alongside EMG, skin conductance, and accelerometry.</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.kaggle.com/datasets/ardalanghasemzadeh/parkinson-dataset" target="_blank" rel="noopener noreferrer">Parkinson Dataset</a></td>
+            <td><span class="cat-tag">Feature-Only</span></td>
+            <td>8 days ago</td>
+            <td>Classic 195-row UCI MDVP tabular feature CSV.</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.kaggle.com/datasets/yapappcc/asr-parkinsons-speech-2026" target="_blank" rel="noopener noreferrer">ASR on Parkinson's Speech</a></td>
+            <td><span class="cat-tag">Derived / CSV</span></td>
+            <td>14 days ago</td>
+            <td>15-row transcript / word-error-rate (WER) CSV.</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.kaggle.com/datasets/bioficanalytics/parkinsons-tremor-acceleration-dataset" target="_blank" rel="noopener noreferrer">Parkinson's Tremor Acceleration</a></td>
+            <td><span class="cat-tag">Feature-Only</span></td>
+            <td>3 mo ago</td>
+            <td>Windowed RMS/FFT extracted features rather than raw time series.</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.kaggle.com/datasets/hasan3160/first-parkinson-dataset" target="_blank" rel="noopener noreferrer">First parkinson dataset</a></td>
+            <td><span class="cat-tag">Derived Images</span></td>
+            <td>2 mo ago</td>
+            <td>Contains pre-computed CWT/STFT images only.</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.kaggle.com/datasets/teeconnie/mmu-visual-based-parkinsons-disease-dataset" target="_blank" rel="noopener noreferrer">MMU Visual-Based PD</a></td>
+            <td><span class="cat-tag">Keypoints Only</span></td>
+            <td>3 mo ago</td>
+            <td>AlphaPose extracted keypoints; no raw video files included.</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.kaggle.com/datasets/harshakumarunnamatla/parkinson" target="_blank" rel="noopener noreferrer">Parkinson</a></td>
+            <td><span class="cat-tag cat-eeg">Excluded Modality</span></td>
+            <td>1 mo ago</td>
+            <td>EEG dataset (explicitly excluded modality).</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.kaggle.com/datasets/rajsharg/patient-aligned-multimodal-parkinsons-dataset" target="_blank" rel="noopener noreferrer">Patient-Aligned Multimodal PD</a></td>
+            <td><span class="cat-tag cat-eeg">Excluded / Feat</span></td>
+            <td>1 mo ago</td>
+            <td>MRI, DaTscan, Spiral/Wave, and EEG features.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="doc-footer">
+      <span>Compiled December 27, 2026 · Relative Kaggle timestamps reflect date of browse audit.</span>
+      <span>All hyperlinks verified from source listings.</span>
+    </footer>
+
+  </main>
+</body>
+</html>

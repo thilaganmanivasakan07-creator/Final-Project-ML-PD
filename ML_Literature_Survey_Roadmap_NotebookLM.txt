@@ -1,0 +1,191 @@
+# Parkinson's Disease Diagnosis via EEG Graph Analysis — Complete ML Literature Survey & Step-Zero Roadmap
+
+**Exported Conversation Summary (Research Workspace: `S:\pd-eeg-graph-research`)**  
+**Goal:** Develop a novel, leakage-free Machine Learning / Graph Neural Network (GNN) methodology for diagnosing Parkinson's Disease (PD) using Electroencephalography (EEG) brain connectivity / graph analysis, starting from Step Zero in ML.
+
+---
+
+## 1. Step-Zero Roadmap (From Zero ML Background to Novel Methodology)
+
+### Phase 1: Minimum Viable ML & Domain Foundations (Weeks 1–2)
+Do not try to master all of ML before reading papers; learn core vocabulary so paper methods make sense:
+1. **Task Framing:** PD vs. Healthy Controls (HC) is **binary classification**; staging (early/mid/late PD) or differential diagnosis (AD vs. PD vs. HC) is **multi-class classification**; predicting clinical scores (MoCA, UPDRS, PSQI) is **regression**.
+2. **Features vs. Labels:** Inputs (brain connectivity graphs, spectral power, or scan pixels) vs. ground-truth diagnosis (`PD` or `HC`).
+3. **Data Splitting & Data Leakage (Critical in Medical ML):**
+   - **Epoch/Trial-Level Leakage Trap:** Slicing one patient's 5-minute EEG into 100 short 2–3 second clips and randomly splitting clips across train and test sets puts clips from the *same patient* in both splits. The model memorizes the patient's individual EEG signature rather than Parkinson's pathology, inflating accuracy to 95–99.5%.
+   - **Subject-Wise Splitting / Leave-One-Subject-Out Cross-Validation (`LOSO-CV`):** Keep all sessions and clips of each patient together; hold out one complete unseen patient at a time for testing. Fit normalization, feature selection, clustering/templates, and hyperparameter tuning strictly inside training folds.
+4. **Clinical Evaluation Metrics:** Report **Balanced Accuracy**, **Sensitivity (Recall)**, **Specificity**, **F1-score**, and **ROC-AUC**—never Accuracy alone.
+5. **Two Candidate Track Pipelines:**
+   - **Track A (EEG + Graph Analysis):** Scalp electrodes (or MRI-localized brain ROIs) = **nodes**; synchronization or causal interaction across frequency bands ($\delta, \theta, \alpha, \beta, \gamma$) = **edges**. Classified either with classical graph-theory metrics + SVM/Logistic Regression, or end-to-end Graph Neural Networks (`GCN`, `GAT`, `GraphSAGE`, `DSL-GNN`).
+   - **Track B (Scan Image Analysis — MRI / DaTscan SPECT / PET):** ROI radiomics + classical ML, or 2D/3D CNNs / Vision Transformers + Grad-CAM explainability.
+
+### Phase 2: Track Selection via Public Data Availability (Weeks 2–3)
+Check open datasets before locking the modality:
+- **Public PD EEG Datasets Identified in Literature:**
+  - **UC San Diego (`UCSD`, OpenNeuro `ds002778`):** 15 PD (recorded both ON and OFF medication) + 16 HC, 32 EEG channels, 512 Hz.
+  - **University of Iowa (`UI`):** 14 PD + 14 HC, 64 channels (Pz excluded), 500 Hz.
+  - **University of New Mexico (`UNM`):** 27 PD (ON & OFF levodopa) + 27 matched HC.
+  - **Meng et al. (2026) Zenodo Cohort (`10.5281/zenodo.21998315`):** 14 PD (ON) + 14 HC, 21 channels, 500 Hz, resting + emotional states.
+- **Public Scan Datasets:** PPMI (MRI/DaTscan).
+
+### Phase 3: Systematic Literature Survey (Weeks 3–6)
+1. **Databases & PRISMA Screening:** Search PubMed, IEEE Xplore, ScienceDirect, OpenAlex, and arXiv; start with recent survey/review papers.
+2. **3-Pass Reading Method:** Pass 1 (Title, Abstract, Figures, Conclusions) → Pass 2 (Dataset, Preprocessing, Architecture, Validation, Limitations) → Pass 3 (Math/equations only for top baseline papers).
+3. **Literature Comparison Matrix (`survey/literature_matrix.csv`):** Track Citation, Task, Dataset & $N$ (with ON/OFF drug state), Preprocessing, Graph/Connectivity Method, Model Architecture, Validation Strategy + Leakage Check, Metrics, Explainability, and Limitations.
+
+### Phase 4: Spot Research Gaps & Define Novelty (Weeks 6–7)
+Novelty in applied medical ML comes from: (1) fixing evaluation leakage, (2) better graph representation (multi-band, anti-volume-conduction, directed/dynamic graphs), (3) clinical explainability (`GAT` attention, `Grad-CAM`, `GNNExplainer`), and (4) small-data / cross-site generalization.
+
+### Phase 5–6: Baseline Reproduction → Novel Model & Ablations (Weeks 8+)
+Always build a clean, leak-free classical & standard GNN baseline first, then prove each novel component incrementally via ablation studies.
+
+---
+
+## 2. Foundational GNN Survey Breakdown: Zhang et al. (2023)
+**Citation:** Zhang S. et al. (2023). *The Combination of a Graph Neural Network Technique and Brain Imaging to Diagnose Neurological Disorders: A Review and Outlook.* *Brain Sciences*, 13, 1462 (`10.3390/brainsci13101462`).
+
+### Canonical 4-Stage GNN Diagnostic Methodology (Section 2)
+1. **Graph Construction (Table 1):**
+   - **Subject Graph (Micro-level — 1 graph per subject):** Brain regions or EEG electrodes = nodes; connectivity (Pearson correlation, partial correlation, PLV, PLI, coherence, mutual information, DTI tracts, or attention) = edges, often thresholded to remove noise.
+   - **Population Graph (Macro-level — 1 graph for cohort):** Each subject = a node carrying imaging features; edges = subject similarity via imaging + demographics/site (Hamming, correlation, Gaussian Euclidean kernel, cosine similarity, attention).
+2. **Graph Convolution / Feature Extraction (Table 2):**
+   - **Spatial GNNs (Dominant):** `ChebNet`, `GCN` (most widely used), `GraphSAGE` (inductive for unseen patients), `GAT` (self-attention weights edges adaptively), `GIN`.
+   - **Spatial-Temporal GNNs:** Sliding windows + `RNN/LSTM` or `CNN` (`ST-GCN`).
+   - **Multi-Graph GNNs:** Multi-atlas scales or multi-connectivity branches (e.g., PLV + PLI + Pearson).
+3. **Graph Pooling / Readout (Table 3):**
+   - **Global Pooling:** Average, Max, or Weighted Sum pooling.
+   - **Hierarchical Pooling:** Progressive graph coarsening (`TopK`, `SAG`, `DiffPool`, `EigenPool`).
+4. **Prediction & Explainability (Section 2.4):**
+   - Graph classification (subject graphs, usually supervised) vs. node classification (population graphs, often semi-supervised).
+   - Explainability via attention weights, `CAM`/`Grad-CAM`, `TopK` pooling scores, or `GNNExplainer`.
+
+### Key PD Findings & Open Challenges in Zhang et al. (2023)
+- **PD Table A2 Gap:** Out of **8 reviewed PD GNN studies** (mean accuracy ~85%, range 72.8%–95.5%), modalities were DTI/dMRI, multimodal MRI, video, and voice—**zero PD studies used EEG-GNNs** in this 2023 review (even though EEG-GNNs were already active in AD, Epilepsy, MDD, ASD, and Schizophrenia).
+- **5 Future Challenges (Section 4):**
+  1. Adaptive graph construction instead of predefined fixed thresholds (Sec. 4.1).
+  2. Suppressing individual heterogeneity via node/edge consistency constraints (Sec. 4.2).
+  3. Small medical sample sizes → self-supervised pretraining + augmentation (Sec. 4.3).
+  4. Cross-site domain generalization / domain adaptation (Sec. 4.4).
+  5. Multimodal & multi-graph fusion (Sec. 4.5).
+
+---
+
+## 3. PubMed Screening Summary (42 Abstracts Screened)
+
+From a 42-record PubMed retrieval:
+- **Tier 1 (Core "Must-Read" PD + EEG + Graph/Connectivity + ML): 9 papers**
+  - Included & downloaded (6): `37037843` (Chu 2023), `37984205` (Cao 2024), `39059681` (Zeng 2024), `39555255` (Zhang 2024), `40474923` (Wang 2025 review), `42204598` (Conti 2026), `42819393` (Meng 2026). *(7 from original Tier-1 list; note 2 Tier-1 papers were paywalled and excluded: `41997086` Cao 2026 Geo-Mamba, `36086073` Avvaru & Parhi 2022).*
+- **Tier 2 (Supporting Benchmarks, Leakage-Safe DL, Differential Diagnosis, XAI): 17 papers**
+  - Included & downloaded (1 key strict LOSO-CV benchmark): `42384288` (Rezaee 2026). *(Excluded paywalled Tier-2 benchmark: `42281553` Xu 2026 TDCNet).*
+- **Excluded (16 papers):** Wrong disease (MSA only `43035555`, sleep arousal `40675264`, AD only `38764252`, general MCI `38400211`, epilepsy `35884859`), wrong modality/too broad (MEG review `42948943`, broad QEEG bibliometrics `35677873`), non-diagnostic (DBS response `39738347`, gait `39186320`, stats-only `35667287`, fingerprinting `34456669`), or low priority/superseded (`37831557`, `34970886`, `32305929`, `30291182`, `29060540`).
+
+**Finalized Corpus Analyzed in Full Text (8 Papers):** `37037843`, `37984205`, `39059681`, `39555255`, `40474923`, `42204598`, `42384288`, `42819393`.
+
+---
+
+## 4. Beginner's Plain-English Guide to Reading These Papers
+
+1. **What Is Raw EEG?** 19–64 scalp electrodes measuring brain voltage 500–2,000 times/sec, decomposed into rhythms: **Delta (1–4 Hz)**, **Theta (4–8 Hz)**, **Alpha (8–13 Hz)**, **Beta (13–30 Hz, motor rhythm)**, and **Gamma (30+ Hz)**.
+2. **Image/Spectrogram vs. Brain Graph:**
+   - *Spectrogram/CNN (`42384288`, `39555255`):* Turns signals into time-frequency pictures and uses image CNNs.
+   - *Brain Graph (`37037843`, `37984205`, `39059681`, `42204598`, `42819393`):* Electrodes/ROIs = nodes; statistical coupling = edges.
+   - *Why `PLI` / `wPLI` / `dwPLI` beat Pearson correlation:* Passive electrical spread (volume conduction) causes zero-lag correlation across nearby scalp electrodes; phase-lag metrics ignore zero-lag synchronization.
+   - *Why Effective Connectivity (`ffDTF`) matters:* Estimates directed causal influence (A → B vs. B → A).
+3. **Models:** Logistic Regression / SVM (linear boundaries for small datasets) vs. 1D/2D CNNs (local grid patterns) vs. GNNs (message-passing over graph neighbors; `GAT` adds learned edge attention weights).
+4. **Why Beginner Tabular Voice Tutorials (e.g., UCI Max Little Speech Dataset with MinMaxScaler/SMOTE/SVM) Differ:** Tabular voice CSV tutorials are helpful for learning `pandas`/`scikit-learn` vocabulary, but differ in modality (voice table vs. EEG brain topology) and often leak multiple recordings per patient across random `train_test_split` or apply SMOTE before splitting.
+
+---
+
+## 5. Detailed Methodology Profiles & Step-by-Step Pipelines (8 Finalized Papers)
+
+### Paper 1: Chu et al. (2023) — PMID `37037843`
+- **Citation:** Chu C. et al., *npj Parkinson's Disease* (2023) 9:57, `10.1038/s41531-023-00498-w`
+- **Task & Cohort:** Early PD vs. HC (In-house Tianjin cohort: 29 drug-OFF early PD H&Y 1, 22 HC; 19 channels, 500 Hz).
+- **Pipeline:** `19-ch Drug-OFF EEG (500 Hz)` → `2-20 Hz FIR filter + Fast-ICA + manual screening (5 min)` → `Modified k-means clustering of GFP peaks into 4 microstates (A-D)` → `Group windows by microstate class & compute 19x19 PLI matrices` → `Derive node temporal (T_i) and spatial (S_i) variability` → `Subject-wise 5-fold CV x10 + Linear SVM`.
+- **Results:** `MCN-SVM` Acc **95.69%**, Sens **92.97%**, Spec **98.41%**, F1 **93.67**, AUC **0.99** (crushed fixed sliding-window baselines `SN-SVM` at **49.49%–51.05%** Acc, AUC **0.48–0.50**).
+- **Explainability & Caveats:** FDR-corrected t-tests & MoCA/UPDRS-III Spearman correlations; microstate templates appear derived per group prior to CV (potential template leakage), and 2–20 Hz filtering excludes high beta/gamma.
+
+### Paper 2: Cao et al. (2024) — PMID `37984205`
+- **Citation:** Cao J. et al., *Computers in Biology and Medicine* 168 (2024) 107701, `10.1016/j.compbiomed.2023.107701`
+- **Task & Cohort:** AD vs. HC, PD vs. HC, AD vs. PD, AD vs. PD vs. HC (Sheffield cohort: 20 PD varied med, 19 AD analyzed, 20 HC; 128-ch converted to 23 bipolar derivations, 2000 Hz).
+- **Pipeline:** `23 bipolar EEG derivations` → `0.1-45 Hz FIR filter + visual artifact screening (6 x 12-s EO+EC epochs/subject)` → `Node features: 5 band PSD values; Directed edges: 23x23 Effective Connectivity (ffDTF best among PDC/GPDC/DTF/ffDTF/GGC)` → `DSL-GNN (personalized PageRank directed Laplacian conv + 3 Top-r sparsemax structure-learning pooling + mean/max readout + MLP)` → `5-fold pooled CV`.
+- **Results:** Full-band `ffDTF+PSD DSL-GNN`: PD vs. HC **94.2%**, AD vs. HC **94.0%**, AD vs. PD **97.4%** (96.6% in text), 3-way **93.0%** (vs. best single-band PD vs. HC **75.83%**).
+- **Explainability & Caveats:** Group-average ffDTF heatmaps & PSD topographies only (no GNN-level attribution); pooled epoch-level 5-fold CV (likely subject leakage); Accuracy reported without AUC/Sens/Spec/F1.
+
+### Paper 3: Zeng et al. (2024) — PMID `39059681`
+- **Citation:** Zeng Y. et al., *NeuroImage* 297 (2024) 120750, `10.1016/j.neuroimage.2024.120750`
+- **Task & Cohort:** 3-class PD-ON vs. PD-OFF vs. HC on public **UC San Diego (`ds002778`)** dataset (15 PD ON & OFF, 16 HC; 32 ch, 512 Hz; 4,502 2-s trials), plus MODMA (MDD) and Salisbury (PSY).
+- **Pipeline:** `UCSD 32-ch EEG (4,502 2-s trials)` → `0.5-44 Hz bandpass + 50 Hz notch + ocular ICA` → `Self-supervised 1D ResNet (trained to detect synthetic amplitude/frequency anomalies) -> 512-dim node features; Undirected edges: Pearson r > 0.8` → `GCN / GraphSAGE / GAT + 3 SLPool layers + mean/max readout + MLP` → `10-fold CV across trials`.
+- **Results:** PD 3-class Acc: GAT **98.01%**, GraphSAGE **97.64%**, GCN **97.36%**.
+- **Explainability & Caveats:** Post-SLPool maps shown for MDD/PSY, **explicitly omitted for PD** (citing 32 electrodes); 10-fold CV split trials without subject-wise isolation (same 15 PD subjects appear in both ON & OFF across folds → severe leakage risk); fixed Pearson threshold `0.8`.
+
+### Paper 4: Zhang et al. (2024) — PMID `39555255`
+- **Citation:** Zhang L. et al., *Cognitive Neurodynamics* (2024), `10.1007/s11571-023-10016-6`
+- **Task & Cohort:** Early PD with MCI (13) vs. without MCI (20) (Private Tianjin cohort: 33 drug-OFF early PD, no HC; 19 ch, 500 Hz).
+- **Pipeline:** `1-45 Hz FIR + Fast-ICA` → `3-s epochs (3,300 samples) -> 89x19 PSD matrices` → `3-layer 1D CNN (4:1 split + 5-fold pooled CV)` → `Grad-CAM highlights 1-4 Hz Delta band` → `Filter to 1-4 Hz -> Microstate A-D PLI graphs (threshold > 0.47)` → `Correlate clustering coeff & efficiency with MoCA`.
+- **Results:** CNN epoch-level Acc **99.51%**, AUC **99.485%**; occipital clustering/efficiency in microstate A correlated with MoCA ($r=0.451, 0.413$).
+- **Explainability & Caveats:** Severe epoch-level CV leakage in CNN; graph metrics analyzed statistically only (never fed into a classifier); Sensitivity/Specificity/F1 omitted.
+
+### Paper 5: Wang et al. (2025) — PMID `40474923`
+- **Citation:** Wang Y.-F. et al., *Frontiers in Neurology* 16:1581105 (2025), `10.3389/fneur.2025.1581105`
+- **Type:** PRISMA Systematic Review of Effective Connectivity (EC) + ML/DL across neurodegenerative diseases up to June 2024 (157 records screened → 16 included: 12 fMRI, 3 EEG, 1 MEG).
+- **Key Findings:** Only **2 of 16** EC-ML studies targeted PD (`Avvaru & Parhi`: FDCCM-NB 83.9%; `Cao et al.`: ffDTF+DSL-GNN 94.2%). Flags accuracy-only reporting, lack of multicenter validation, and scarcity of deep graph models for PD.
+
+### Paper 6: Conti et al. (2026) — PMID `42204598`
+- **Citation:** Conti M. et al., *Annals of Neurology* 100:319–333 (2026), `10.1002/ana.78262`
+- **Task & Cohort:** Early PD vs. HC, staging (ePD/iPD/aPD), & progression milestones across 2 centers (Padua $n=140$, Rome $n=57$: 140 drug-OFF PD, 57 HC; 64-ch HD-EEG + individual MRI, 1,024 Hz).
+- **Pipeline:** `0.5-100 Hz filter + 6 clean 30-s epochs (180 s) + ICA` → `Individual MRI source localization (Brainstorm)` → `Source-space wPLI across theta, alpha, beta, low-gamma, high-gamma` → `NBS selects altered alpha (68 nodes/382 links), beta (66/180), high-gamma (60/161) subnetworks` → `Polynomial SVM (nested LOOCV + Padua->Rome external test)`.
+- **Results:** Multiband ePD vs. HC: LOOCV Acc **0.99** (AUC **1.00**, Sens **0.98**, Spec **1.00**), Padua→Rome external Acc **1.00** (single bands: **81%–92%** LOOCV); Staging Acc **0.80–0.89** LOOCV / **0.85–0.95** external.
+- **Explainability & Caveats:** NBS anatomical hubs + clinical correlations; requires individual MRIs; main text does not confirm whether 4-group NBS selection stayed strictly inside training splits.
+
+### Paper 7: Rezaee et al. (2026) — PMID `42384288`
+- **Citation:** Rezaee K. et al., *Brain Informatics* 13:29 (2026), `10.1186/s40708-026-00317-x`
+- **Task & Cohort:** Non-graph DL benchmark on **UCSD** (15 PD ON/OFF, 16 HC, 32 ch) and **Univ. of Iowa** (14 PD, 14 HC, 64 ch).
+- **Pipeline:** `Select 1 motor-area channel` → `Split strictly by subject FIRST (nested LOSO-CV)` → `Train-only DWT (5 bands) -> 2-s windows (20% overlap) -> STFT spectrograms (224x224x3) + train-only augmentation` → `Dual-pathway pretrained ResNet-101 + Channel & Spatial Attention (CAM+SAM)` → `AH-CMA-ES tuning inside train folds` → `Majority vote on non-augmented test segments + post-hoc multi-channel topography`.
+- **Results:** Subject-level Acc **96.77%** (UCSD: Sens 93.33%, Spec 100%, F1 96.55%) and **92.86%** (Iowa: Sens/Spec/F1 92.86%).
+- **Takeaway:** Gold-standard leakage-free evaluation baseline for UCSD and Iowa, though single-channel without brain connectivity modeling.
+
+### Paper 8: Meng et al. (2026) — PMID `42819393`
+- **Citation:** Meng F. et al., *Frontiers in Human Neuroscience* 20:1921946 (2026), `10.3389/fnhum.2026.1921946`
+- **Task & Cohort:** PD vs. HC & non-motor symptom regression (`10.5281/zenodo.21998315`: 14 ON-med PD, 14 HC; 21 ch, 500 Hz; resting eyes-closed/open + happy/sad video).
+- **Pipeline:** `0.5-50 Hz FIR + 50 Hz notch + ICA + amplitude rejection (2-s epochs)` → `Compute 21x21 dwPLI across 6 bands & average across epochs per subject/state` → `Flatten lower triangle (210 or 840 edges)` → `Strictly subject-wise LOSO-CV (28 folds) + L1 Logistic Regression / Ridge`.
+- **Results:** Gamma eyes-open Acc **89.29%** ($p=0.002$); 4-state Beta Acc **82.14%** (Sens 85.71%, Spec 78.57%); PSQI $R^2$ up to **0.595**.
+- **Caveats:** Small cohort ($N=28$), scalp-only, ON-medication only, AUC/F1 omitted, no edge survived FDR.
+
+---
+
+## 6. Five Core Inferences From the Survey
+
+1. **Under-Explored Niche:** EEG + GNN for PD had 0 studies in Zhang et al. (2023) Table A2 and only 2 PD EC-ML studies in Wang et al. (2025) (`40474923`), leaving clear room for original methodology on public datasets.
+2. **Data Leakage Inflates Prior GNN Scores:** Pooling short clips across subjects (`37984205` 94.2%, `39059681` 98.01%, `39555255` 99.51%) creates subject leakage; strict `LOSO-CV` (`42819393` 82–89%, `42384288` 92.9–96.8%) is the realistic bar.
+3. **Graph Construction & Multi-Band Design Drive Accuracy:** Volume-conduction-safe (`dwPLI`/`wPLI`) and directed (`ffDTF`) multi-band graphs outperform single-band or naive Pearson correlation (`r>0.8`), and microstate dynamics outperform fixed windows.
+4. **Explainability & Full Metrics Are Missing:** Existing PD EEG-GNNs omit PD-specific node/edge attribution (`39059681`) or Sensitivity/Specificity/AUC (`37984205`).
+5. **Medication State & Small Cohorts Confound Models:** `PD-OFF` vs. `PD-ON` must be tested separately on UCSD, and lightweight/regularized architectures are needed for $N \approx 28\text{–}60$.
+
+---
+
+## 7. Proposed Novel Methodologies & `MB-DAGNN` Blueprint
+
+### Three Candidate Ideas (Ranked)
+1. **Rank 1 (Recommended): `MB-DAGNN` — Multi-Band Dual-Graph Attention Network with Leakage-Free Evaluation & Cross-Frequency Explainability.** Combines 5-band `dwPLI` (undirected) + `ffDTF/PDC` (directed) dual edges + band PSD/entropy nodes inside a lightweight `GAT` + Band-Attention Fusion layer under strict nested `LOSO-CV` and UCSD ↔ Iowa cross-site testing.
+2. **Rank 2: Leak-Free Microstate-GNN (`MS-GNN`).** Upgrades Chu et al. (`37037843`) to a multi-band GNN with k-means microstate templates fit strictly inside training folds.
+3. **Rank 3: Self-Supervised Cross-Site Contrastive EEG-GNN (`SS-EC-GNN`).** Combines Zeng et al. (`39059681`) contrastive pretraining with `dwPLI`/directed edges and cross-site transfer.
+
+### `MB-DAGNN` End-to-End Pipeline
+1. **Datasets & Harmonization:** UCSD (`ds002778`), Univ. of Iowa, Zenodo (`10.5281/zenodo.21998315`) → harmonize shared 10–20 channels & sampling rate (250/256 Hz).
+2. **Strict Anti-Leakage Boundary:** Subject-wise Nested `LOSO-CV` (or Cross-Site Split) **FIRST** — before normalization/scaler fitting, epoching, or hyperparameter tuning.
+3. **Preprocessing & Epoching:** 0.5–45 Hz bandpass + notch + ICA → 2-s / 4-s epochs per subject → decompose into $\delta, \theta, \alpha, \beta, \gamma$.
+4. **Graph Construction per Band:**
+   - Nodes: Electrodes with train-scaled Band PSD + Spectral Entropy.
+   - Dual Edges: Undirected `dwPLI` + Directed `ffDTF`/`PDC` (no hard `0.8` cutoff).
+5. **Model:** Dual-view `GAT` encoder per band → Mean+Max readout → Learnable **Band-Attention Fusion** → Epoch MLP/Softmax → **Subject-level probability/majority vote**.
+6. **Evaluation & XAI:** Accuracy, Balanced Accuracy, ROC-AUC, Sensitivity, Specificity, F1; `PD-OFF vs. HC` and `PD-ON vs. HC` sub-analyses; cross-dataset UCSD ↔ Iowa transfer; band attention weights + top altered edge/hub maps.
+
+### 7-Experiment Baseline-to-Proposed Ablation Plan
+- **Exp 0 (Leakage Diagnostic):** `Pearson (r>0.8)` + `GCN` under epoch-level CV vs. subject-wise LOSO-CV (quantifies literature leakage inflation).
+- **Exp 1 (Classical Linear Baseline):** Mean `dwPLI` + L1-Logistic Regression / Linear SVM.
+- **Exp 2 (Classical Graph-Theory Baseline):** Clustering coeff, betweenness centrality, global/local efficiency from `dwPLI` + SVM/RF.
+- **Exp 3 (Standard GNN Baseline):** Broadband `Pearson (r>0.8)` + PSD nodes + vanilla `GCN` under LOSO-CV.
+- **Exp 4 (Ablation A):** Broadband `dwPLI` + `GAT` (removes volume conduction & fixed thresholding).
+- **Exp 5 (Ablation B):** 5-band `dwPLI` + `GAT` + Band-Attention Fusion.
+- **Exp 6 (Full `MB-DAGNN`):** Dual-view Multi-Band `dwPLI` + Directed `ffDTF/PDC` + Band-Attention `GAT`.
